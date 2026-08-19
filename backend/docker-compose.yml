@@ -1,0 +1,22 @@
+# Local dev compose: just the platform Postgres for the backend's own metadata.
+# The backend itself runs via `uvicorn` on the host for dev (with --reload).
+# In production, the backend is self-hosted on Coolify (Phase 12).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: simplicloud
+      POSTGRES_PASSWORD: simplicloud
+      POSTGRES_DB: simplicloud
+    ports:
+      - "5433:5432"
+    volumes:
+      - sc-platform-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simplicloud"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sc-platform-db:
